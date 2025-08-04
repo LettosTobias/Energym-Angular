@@ -1,0 +1,77 @@
+import { HttpClient } from "@angular/common/http";
+import { Injectable, signal, computed } from "@angular/core";
+import { tap, Observable, catchError, throwError, map } from "rxjs";
+import { Clase } from "../models/clase.model";
+
+@Injectable({ providedIn: 'root' })
+export class ClaseService {
+  private apiUrl = 'http://localhost:9090/api/clases';
+  
+  private _clasesState = signal<{
+    clases: Clase[];
+    loading: boolean;
+    error: string | null;
+  }>({
+    clases: [],
+    loading: false,
+    error: null
+  });
+
+  // Señales computadas
+  clases = computed(() => this._clasesState().clases);
+  loading = computed(() => this._clasesState().loading);
+  error = computed(() => this._clasesState().error);
+
+  constructor(private http: HttpClient) {
+    this.getClases();
+  }
+  
+  
+  private _updateState(partialState: Partial<{
+    clases: Clase[];
+    loading: boolean;
+    error: string | null;
+  }>): void {
+    this._clasesState.update(current => ({
+      ...current,
+      ...partialState
+    }));
+  }
+
+
+  getClases(): void {
+    this._updateState({ loading: true, error: null });
+
+    this.http.get<Clase[]>(this.apiUrl).pipe(
+      map(clases => [...new Map(clases.map(clase => [clase.id, clase])).values()])
+    ).subscribe();
+  }
+
+
+  getClaseById(id: number): Observable<Clase> {
+    return this.http.get<Clase>(`${this.apiUrl}/${id}`).pipe(
+      tap({
+        next: (clase) => this._updateState({ clases: [...this._clasesState().clases, clase], loading: false }),
+        error: (err) => this._updateState({ loading: false, error: 'Error al cargar clase' })
+      })
+    );
+  }
+
+  deleteClase(id: number): Observable<void> {
+    this._updateState({ loading: true, error: null });
+    
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
+      tap(() => {
+        this._updateState({
+          clases: this._clasesState().clases.filter(c => c.id !== id),
+          loading: false
+        });
+      }),
+      catchError(err => {
+        this.getClases();
+        this._updateState({ loading: false, error: 'Error al eliminar clase' });
+        return throwError(() => err);
+      })
+    );
+  }
+}
