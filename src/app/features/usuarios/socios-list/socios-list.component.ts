@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { UsuarioService } from '../../../core/services/usuarios.service';
+import { Usuario } from '../../../core/models/usuario.model';
 
 @Component({
   selector: 'app-socios-list',
@@ -68,4 +69,22 @@ export class SociosListComponent {
   goToPage(page: number) {
     this.currentPage = page;
   }
+
+
+
+  eliminarUsuario(usuario:Usuario){
+    this.usuarioService.eliminarUsuario(usuario.id).subscribe({
+      next: () => {
+        console.log('Usuario eliminado en backend y señal actualizada');
+      },
+      error: (err) => {
+        console.error('Error al eliminar:', err);
+        // La señal ya se habrá revertido automáticamente (gracias al catchError en el servicio)
+      }
+    });
+    
+  }
+
+
+
 }

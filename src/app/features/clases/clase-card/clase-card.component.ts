@@ -12,7 +12,9 @@ export class ClaseCardComponent {
   @Input({ required: true }) clase!: Clase;
   @Output() onDelete = new EventEmitter<number>();
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) {
+  }
+
 
   get isDeleteMode(): boolean {
     return this.router.url.includes('/eliminar');

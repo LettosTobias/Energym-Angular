@@ -10,7 +10,7 @@ export interface Reserva {
   fechaReserva: Date;
   hora: string;
   asistio: boolean;
-  cancelada: boolean;
+  cancelo: boolean;
   usuario: Usuario;
   clase: Clase;
 }

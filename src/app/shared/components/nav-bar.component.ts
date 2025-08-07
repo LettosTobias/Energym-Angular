@@ -19,7 +19,6 @@ import { MenuStateService } from "../../core/services/menu.state.service";
                     <ul class="flex space-x-4">
                         <li *ngIf="userName"><a href="#" class="hover:text-gray-300">{{ userName | capitalized}}</a></li>
                         <li><a href="#" class="hover:text-gray-300">Inicio</a></li>
-                        <li><a href="#" class="hover:text-gray-300">Servicios</a></li>
                         <li><a (click)="onLogout()" class="hover:text-gray-300 hover:cursor-pointer">Cerrar sesion</a></li>
                     </ul>
                 </div>

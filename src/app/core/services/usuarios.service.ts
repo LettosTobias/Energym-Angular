@@ -99,18 +99,15 @@ export class UsuarioService {
   }
 
   eliminarUsuario(id: number): Observable<void> {
-    this._updateState({ loading: true });
-    
+    // Actualización optimista - eliminamos de la señal primero
+    this._updateState({
+      usuarios: this.usuarios().filter(u => u.id !== id)
+    });
+  
     return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
-      tap(() => {
-        // Actualización optimista
-        this._updateState({
-          usuarios: this.usuarios().filter(u => u.id !== id),
-          loading: false
-        });
-      }),
       catchError(err => {
-        this._updateState({ loading: false, error: 'Error eliminando usuario' });
+        // Si falla, recargamos los usuarios desde el backend
+        this.cargarUsuarios();
         return throwError(() => err);
       })
     );

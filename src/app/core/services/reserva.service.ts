@@ -53,7 +53,7 @@ export class ReservaService {
   constructor(
     private http: HttpClient,
     ) {
-    this.cargarReservas();
+      this.cargarReservas();
   }
 
   // Método privado para actualizar el estado
@@ -109,7 +109,7 @@ export class ReservaService {
   }
 
 
-  crearReserva(reserva: ReservaRequest): any{
+  crearReserva(reserva: ReservaRequest): Observable<any>{
         return this.http.post<Reserva>(`${API_URL}`, reserva)
     }
 
@@ -140,6 +140,9 @@ export class ReservaService {
 
   }
 
+  getReservasPorUsuario(usuarioId: number): Observable<Reserva[]> {
+    return this.http.get<Reserva[]>(`${API_URL}/usuario/${usuarioId}`);
+  }
   getClasesMasDemandadas(): Observable<Clase[]> {
     return this.http.get<Clase[]>(`${API_URL}/clases`);
   }
@@ -158,7 +161,7 @@ export class ReservaService {
     return this.http.put<number>(`${API_URL}/${id}/asistio`, {}).pipe(
       tap(() => this.cargarReservas())
     );
-  }
+  } 
 
   cancelarReserva(id: number): Observable<Reserva> {
     return this.http.put<Reserva>(`${API_URL}/${id}/cancelar`, {}).pipe(

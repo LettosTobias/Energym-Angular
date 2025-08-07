@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ReservaService } from '../../../core/services/reserva.service';
 import { HistorialAsistencias } from '../../../core/models/HistorialAsistencias';
 import { AuthService } from '../../../core/services/auth.service';
+import { Reserva } from '../../../core/models/reserva.model';
 
 
 
@@ -20,7 +21,7 @@ export class ReservasPorUsuarioComponent implements OnInit {
   private datePipe = inject(DatePipe);
   loading = signal(true);
   error = signal<string | null>(null);
-  historial = signal<HistorialAsistencias | null>(null);
+  historial = signal<Reserva[] | null>(null);
   
   constructor(
     private route: ActivatedRoute,
@@ -44,7 +45,7 @@ export class ReservasPorUsuarioComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
-    this.reservaService.getHistorialAsistencias(usuarioId).subscribe({
+    this.reservaService.getReservasPorUsuario(usuarioId).subscribe({
       next: (data) => {
         console.log(data)
         this.historial.set(data);

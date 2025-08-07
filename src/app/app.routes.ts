@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { DashboardHomeComponent } from './features/dashboard/DashboardHome/DashboardHome.component';
 import { SociosListComponent } from './features/usuarios/socios-list/socios-list.component';
-import { DeleteSociosComponent } from './features/usuarios/delete-socios/delete-socios.component';
 import { ReservasListComponent } from './features/reservas/reservas-list/reservas-list.component';
 import { ListadoClasesComponent } from './features/clases/listado-clases.component';
 import { NewClaseComponent } from './features/clases/new-clase/new-clase.component';
@@ -36,12 +35,6 @@ export const routes: Routes = [
             {
               path: 'socios',
               component: SociosListComponent,
-              children: [
-                        {
-                          path: 'eliminar',
-                          component: DeleteSociosComponent // /admin/socios/eliminar
-                        },
-              ]
             },
             {
               path: 'reservas',

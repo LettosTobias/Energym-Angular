@@ -3,7 +3,7 @@ import { Component } from "@angular/core";
 @Component({
   selector: 'app-footer',
   imports: [],
-  template: `<footer class="bg-gray-800 text-white py-6 mt-10">
+  template: `<footer class="bg-gray-800 text-white py-6 mt-10 w-full absolute z-9">
                 <div class="max-w-screen-xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
                     
                     <p class="text-sm text-gray-400">

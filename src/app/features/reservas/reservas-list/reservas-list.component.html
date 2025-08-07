@@ -51,10 +51,27 @@
                  <td class="px-6 py-4 whitespace-nowrap">
                 <span [class]="'px-2 py-1 text-xs font-semibold rounded-full ' + 
                   (reserva.asistio ? 'bg-green-100 text-green-800' : 
-                   reserva.cancelada ? 'bg-red-100 text-red-800' : 
+                   reserva.cancelo ? 'bg-red-100 text-red-800' : 
                    'bg-gray-100 text-gray-800')">
-                  {{ reserva.asistio ? 'Asistida' : reserva.cancelada ? 'Cancelada' : '--' }}
+                  {{ reserva.asistio ? 'Asistida' : reserva.cancelo ? 'Cancelada' : '--' }}
                 </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap space-x-2">
+                <button 
+                  (click)="marcarAsistencia(reserva.id)"
+                  [disabled]="reserva.asistio || reserva.cancelo"
+                  class="hover:cursor-pointer px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Asistió
+                </button>
+              
+                <button 
+                  (click)="cancelarReserva(reserva.id)"
+                  [disabled]="reserva.asistio || reserva.cancelo"
+                  class="hover:cursor-pointer px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Cancelada
+                </button>
               </td>
             </tr>
           }

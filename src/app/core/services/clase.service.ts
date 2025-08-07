@@ -40,19 +40,69 @@ export class ClaseService {
 
 
   getClases(): void {
+    // Si ya tenemos clases cargadas y no estamos cargando, no hacer nueva petición
+    const currentState = this._clasesState();
+    if (currentState.clases.length > 0 && !currentState.loading) {
+      return;
+    }
+
+    // Si ya estamos cargando, no hacer otra petición
+    if (currentState.loading) {
+      return;
+    }
+
     this._updateState({ loading: true, error: null });
 
     this.http.get<Clase[]>(this.apiUrl).pipe(
-      map(clases => [...new Map(clases.map(clase => [clase.id, clase])).values()])
+      map(clases => [...new Map(clases.map(clase => [clase.id, clase])).values()]),
+      tap({
+        next: (clasesUnicas) => this._updateState({ clases: clasesUnicas, loading: false }),
+        error: (err) => this._updateState({ loading: false, error: 'Error al cargar clases' })
+      }),
+      catchError(err => {
+        this._updateState({ loading: false, error: 'Error al cargar clases' });
+        return throwError(() => err);
+      })
     ).subscribe();
   }
 
+  // Método para forzar la recarga de clases (por ejemplo, después de crear/eliminar)
+  forceReloadClases(): void {
+    this._updateState({ clases: [], loading: false, error: null });
+    this.getClases();
+  }
 
   getClaseById(id: number): Observable<Clase> {
     return this.http.get<Clase>(`${this.apiUrl}/${id}`).pipe(
       tap({
-        next: (clase) => this._updateState({ clases: [...this._clasesState().clases, clase], loading: false }),
+        next: (clase) => {
+          const clasesActuales = this._clasesState().clases;
+          const claseExiste = clasesActuales.some(c => c.id === clase.id);
+          
+          if (!claseExiste) {
+            this._updateState({ clases: [...clasesActuales, clase], loading: false });
+          } else {
+            this._updateState({ loading: false });
+          }
+        },
         error: (err) => this._updateState({ loading: false, error: 'Error al cargar clase' })
+      })
+    );
+  }
+
+  createClase(clase: Omit<Clase, 'id'>): Observable<Clase> {
+    this._updateState({ loading: true, error: null });
+    
+    return this.http.post<Clase>(this.apiUrl, clase).pipe(
+      tap((nuevaClase) => {
+        this._updateState({
+          clases: [...this._clasesState().clases, nuevaClase],
+          loading: false
+        });
+      }),
+      catchError(err => {
+        this._updateState({ loading: false, error: 'Error al crear clase' });
+        return throwError(() => err);
       })
     );
   }

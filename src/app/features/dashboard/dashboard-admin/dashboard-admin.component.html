@@ -1,2 +1,8 @@
 
- <app-panel-admin></app-panel-admin>
+@if (menuService.menuState()) {
+
+    <div class=" flex fixed overflow-y-auto flex-row min-h-screen bg-gray-50 p-6 text-gray-800 top-20 left-0 z-10 transform transition-transform duration-300 " >
+      <app-panel-admin></app-panel-admin>
+  </div>  
+  }
+  <router-outlet></router-outlet>

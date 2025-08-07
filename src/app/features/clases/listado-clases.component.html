@@ -13,25 +13,44 @@
             class="w-64 p-2 rounded bg-gray-700 text-white"
             (change)="onClaseSeleccionadaChange()"
           >
-            <option [ngValue]="null" disabled>Selecciona una clase</option>
+            <option [ngValue]="null" disabled>--- Selecciona una clase ---</option>
             @for (clase of claseService.clases(); track $index) {
-              <option [ngValue]="clase">  <!-- Usa [ngValue] en lugar de [value] -->
+              <option [ngValue]="clase">
                 {{ clase.nombre | capitalized }} 
                 @if (clase.dia) { - {{ clase.dia }} }
                 @if (clase.horario) { - {{ clase.horario }} }
               </option>
             }
           </select>
-
           @if (claseSeleccionada) {
-            <div class="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 border-t pt-4">
-              <p class="text-green-600 font-medium text-lg">
-                Clase seleccionada: {{ claseSeleccionada.nombre| capitalized }}
-              </p>
-              
+            <div
+              class="mt-6 w-full max-w-3xl bg-white border border-gray-300 rounded-xl shadow p-6 flex flex-col sm:flex-row items-start sm:items-center gap-6 transition-all duration-300"
+            >
+              <div class="flex-shrink-0 w-16 h-16 bg-blue-100 text-blue-600 flex items-center justify-center rounded-full text-xl font-bold uppercase">
+                {{ claseSeleccionada.nombre[0] }}
+              </div>
+          
+              <!-- Información de la clase -->
+              <div class="flex-1 text-gray-800">
+                <h2 class="text-2xl font-semibold mb-1">
+                  {{ claseSeleccionada.nombre | capitalized }}
+                </h2>
+                <p class="text-sm text-gray-600">
+                  <span class="font-medium">Entrenador:</span> {{ claseSeleccionada.entrenador }}
+                </p>
+                <p class="text-sm text-gray-600">
+                  <span class="font-medium">Día:</span> {{ claseSeleccionada.dia }}
+                  |
+                  <span class="font-medium">Horario:</span> {{ claseSeleccionada.horario }}
+                </p>
+                <p class="text-sm text-gray-600">
+                  <span class="font-medium">Cupo máximo:</span> {{ claseSeleccionada.capacidad }} personas
+                </p>
+              </div>
+
               <button 
                 (click)="crearReserva()"
-                class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                class="self-start sm:self-center px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
                 Reservar ahora
               </button>
@@ -41,4 +60,38 @@
       } @else {
         <p class="text-center text-gray-300">No hay clases disponibles por el momento.</p>
       }
+
+      @if (mensajeError()) {
+        <div class="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50">
+          <div class="bg-white rounded-xl shadow-lg p-6 max-w-md w-full text-center">
+            <h2 class="text-xl font-bold text-red-600 mb-4">Error al crear reserva</h2>
+            <p class="text-gray-800 mb-6">{{ mensajeError() }}</p>
+            <button (click)="cerrarModal()" class="bg-red-500 hover:bg-red-600 text-white font-semibold px-6 py-2 rounded">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      }
+      @if(reservaCreada()){
+        <div
+          class="fixed bottom-6 right-6 bg-green-100 border border-green-300 text-green-900 p-4 rounded-lg shadow-md w-72 z-50
+                transition-all duration-1000 ease-out transform"
+          [class.opacity-100]="visible()"
+          [class.opacity-0]="!visible()"
+          [class.blur-sm]="!visible()"
+          [class.blur-none]="visible()"
+          [class.scale-95]="!visible()"
+          [class.scale-100]="visible()"
+          [class.translate-y-2]="!visible()"
+          [class.translate-y-0]="visible()"
+          [class.pointer-events-none]="!visible()"
+        >
+          <h3 class="font-semibold text-lg mb-2">Reserva creada ✅</h3>
+          <p><strong>Clase:</strong> {{ reservaCreada()?.claseNombre }}</p>
+          <p><strong>Usuario:</strong> {{ reservaCreada()?.usuarioNombre }}</p>
+          <p><strong>Fecha:</strong> {{ reservaCreada()?.fechaReserva | date: 'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+      }
+      
     }
+  
